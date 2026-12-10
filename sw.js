@@ -1,5 +1,5 @@
 // Offline support for the web version: cache the game files, then serve them even with no signal.
-const CACHE='ntf-london-v1';
+const CACHE='ntf-london-v2';
 const FILES=['./','./index.html','./manifest.webmanifest','./privacy.html','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png',
  './fonts/inter-latin-400-normal.woff2','./fonts/inter-latin-500-normal.woff2','./fonts/inter-latin-600-normal.woff2','./fonts/inter-latin-700-normal.woff2',
  './fonts/space-grotesk-latin-500-normal.woff2','./fonts/space-grotesk-latin-700-normal.woff2'];

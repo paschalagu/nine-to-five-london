@@ -344,7 +344,7 @@ const DEF_WE={wmorn:'rest',waft:'explore',weve:'friends',night:'chill'};
 /* ---------- state ---------- */
 let S=null;
 const UI={tab:'today',rtab:'wd',running:false,stop:false};
-const SAVE='n2f-london-v1';
+let SAVE=(()=>{try{const n=+(localStorage.getItem('n2f-slot')||1);return n===1?'n2f-london-v1':'n2f-london-v1-s'+n}catch(e){return 'n2f-london-v1'}})();
 function save(){if(!S)return;S.savedAt=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(SAVE,j)}catch(e){}try{const P=NATIVE('Preferences');if(P)P.set({key:SAVE,value:j})}catch(e){}cloudSave()}
 function load(){try{const r=localStorage.getItem(SAVE);if(r){const s=JSON.parse(r);if(s&&s.v===1)return s}}catch(e){}return null}
 const has=t=>S.traits.includes(t);
@@ -1674,7 +1674,7 @@ async function gameOver(kind){
 /* ---------- rendering ---------- */
 function bar(label,v,col,max=100,right){return `<div class="bar"><div class="lab"><span>${label}</span><b>${right??Math.round(v)}</b></div><div class="track"><div class="fill" style="width:${clamp(v/max*100,0,100)}%;background:${col}"></div></div></div>`}
 const needCol=v=>v<25?'var(--bad)':v<50?'#f0a12b':'var(--grn)';
-function topBar(){return `<div class="top">${avatar(S.look,S.rank,42)}<div class="who"><div class="nm">${esc(S.name)}</div><div class="ttl">${IND[S.ind].e} ${title()} · Age ${ageNow()} · Lv ${lifeLvl()} ${LEVELN[lifeLvl()]}</div></div><div class="cash" style="color:${S.money<0?'var(--bad)':'inherit'}">${money(S.money)}<small>${MONTHS[mIdx()].slice(0,3)} ${yr()} · ${DOW[dow()]}</small></div></div>`}
+function topBar(){return `<div class="top">${avatar(S.look,S.rank,42)}<div class="who"><div class="nm">${esc(S.name)}</div><div class="ttl">${IND[S.ind].e} ${title()} · Age ${ageNow()} · Lv ${lifeLvl()} ${LEVELN[lifeLvl()]}</div></div><button id="mtoggle" aria-label="Music on or off" style="border:0;background:none;font-size:20px;padding:4px">${musWanted()?'🎵':'🔇'}</button><div class="cash" style="color:${S.money<0?'var(--bad)':'inherit'}">${money(S.money)}<small>${MONTHS[mIdx()].slice(0,3)} ${yr()} · ${DOW[dow()]}</small></div></div>`}
 function navBar(){const t=[['today','📅','Today'],['routine','🗓️','Routine'],['career','📈','Career'],['wealth','💷','Wealth'],['life','🏠','Life'],['log','📜','Log']];
  return `<nav class="tabs">${t.map(([k,i,n])=>`<button class="${UI.tab===k?'on':''}" data-tab="${k}"><span class="i">${i}</span>${n}</button>`).join('')}</nav>`}
 function needsHtml(){return `<div class="needs">${Object.entries(NEEDN).map(([k,[e,n]])=>bar(`${e} ${n}`,S.needs[k],needCol(S.needs[k]))).join('')}${taken()?bar(`❤️ ${esc(pn())}`,S.rel.love,S.rel.love<30?'var(--bad)':'#e86fa1'):''}${bar('😤 Stress',S.stress,S.stress>75?'var(--bad)':S.stress>50?'#f0a12b':'var(--blue)')}</div>`}
@@ -1689,7 +1689,7 @@ function actTags(a){const t=[];
  return `<div class="tags">${t.map(([x,c])=>`<span class="tag ${c}">${x}</span>`).join('')}</div>`}
 function planRows(plan,blocks,scope){return blocks.map(b=>{if(!ACTS[plan[b.id]]||!ACTS[plan[b.id]].slots.includes(b.slot))plan[b.id]=(blocks===WD_BLOCKS?DEF_WD:DEF_WE)[b.id];const a=ACTS[plan[b.id]];const cur=UI.running&&scope==='today'&&S.clock===b.h;
  return `<div class="row"><div class="tm">${fmtH(b.h)}</div><div class="bn">${b.n}</div><button class="chip ${cur?'now':''}" data-pick="${scope}|${b.id}" ${UI.running&&scope==='today'?'disabled':''}>${a.e} <span class="t">${a.n}</span> ▾</button></div>`}).join('')}
-function renderLive(){if(UI.tab!=='today'||!S||S.over)return;const sc=$('#scene');if(sc){
+function renderLive(){if(MUS.on)MUS.want=musMood();if(UI.tab!=='today'||!S||S.over)return;const sc=$('#scene');if(sc){
  const [pose]=curPose(),anim=!UI.auto&&S.speed!=='instant';
  const enter=anim&&UI.prevLoc!==undefined&&UI.prevLoc!==S.loc&&!/sleep|tube/.test(pose);UI.prevLoc=S.loc;UI.prevEnter=enter;
  sc.innerHTML=`${sceneSvg(enter)}<div class="pill">${locName(S.loc)}</div><div class="clock">${WX[S.weather||'clear'][0]} ${DOW[dow()]} ${fmtH(S.clock)}</div>`;
@@ -1786,18 +1786,20 @@ function render(){
    ${Object.entries(DIALECTS).map(([k,v])=>`<button class="opt ${S.dialect===k?'sel':''}" data-dia="${k}"><b>${v.tag}</b> <span class="small muted">· ${v.n}</span><div class="small muted">${v.ex}</div></button>`).join('')}
    <div class="small muted" style="margin-top:12px">Spoken lines</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-voice="${k}" class="${(S.voice?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>
    <div class="small muted" style="margin-top:10px">Voice pitch</div><div class="seg" style="margin-top:6px">${[['deep','Deep'],['mid','Mid'],['high','High']].map(([k,n])=>`<button data-pitch="${k}" class="${S.vpitch===k?'on':''}">${n}</button>`).join('')}</div>
+   <div class="small muted" style="margin-top:10px">Background music</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-music="${k}" class="${(musWanted()?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>
+   <div class="small muted" style="margin-top:10px">Music volume</div><div class="seg" style="margin-top:6px">${[['low','Low'],['mid','Medium'],['high','High']].map(([k,n])=>`<button data-musvol="${k}" class="${(S.musVol||'mid')===k?'on':''}">${n}</button>`).join('')}</div>
    <div class="small muted" style="margin-top:10px">Sound effects</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-sfx="${k}" class="${(S.sfx?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>
    <button class="btn sec" style="margin-top:12px" id="testvoice">🔊 Hear my character</button>
    <div class="small muted" style="margin-top:8px">Voices use your phone's built-in British speech, so the slang carries the dialect more than the accent does.</div></div>
   <div class="card"><h3>💾 Save & backup</h3>${IN_CLAUDE?`<div class="kv"><span>Cloud save</span><b>${CLOUD.ready?'☁️ On (your Claude account)':'Off (this device only)'}</b></div>`:''}
    <div class="small muted">${CLOUD.ready?'Your game syncs to your Claude account, so it follows you between phone, desktop and web.':'Your progress is saved on this device. To move it to another phone or browser, copy a backup code here and restore it there.'}</div>
-   <div class="btns"><button class="btn sec sm" id="copysave">📋 Copy backup code</button><button class="btn sec sm" id="showimport">📥 Restore from code</button></div>
+   ${slotsHtml()}<div class="small muted" style="margin-top:10px">Move your game to another device</div><div class="btns">${(window.claude&&window.claude.use)?'':'<button class="btn sec sm" id="savefile">⬇️ Download save file</button><button class="btn sec sm" id="loadfilebtn">⬆️ Load save file</button><input type="file" id="loadfile" accept=".json,application/json,text/plain" style="display:none">'}</div><div class="btns"><button class="btn sec sm" id="copysave">📋 Copy backup code</button><button class="btn sec sm" id="showimport">📥 Restore from code</button></div>
    <div id="importbox" style="display:none;margin-top:8px"><textarea id="importtxt" rows="3" style="width:100%;font:inherit;font-size:12px;border-radius:10px;border:1.5px solid var(--line);padding:8px" placeholder="Paste your backup code here"></textarea><button class="btn sm" style="margin-top:6px" id="doimport">Restore</button></div>
    <textarea id="exporttxt" readonly rows="3" style="display:none;width:100%;font-size:11px;margin-top:8px;border-radius:10px;border:1.5px solid var(--line);padding:8px"></textarea></div>
   <div class="card"><h3>⚙️ Settings</h3><div class="small muted">Animation speed</div><div class="seg" style="margin-top:6px">${['normal','fast','instant'].map(s=>`<button data-speed="${s}" class="${S.speed===s?'on':''}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div>
   <div class="small muted" style="margin-top:10px">Mini-games (seat grab, presentations, interviews)</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-mini="${k}" class="${(S.mini!==false?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>
    ${IN_CLAUDE?'':'<!--'}<div class="small muted" style="margin-top:10px">Show me on the leaderboard</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-board="${k}" class="${(S.board!==false?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>${IN_CLAUDE?'':'-->'}
-   <div class="small muted" style="margin-top:10px"><a href="privacy.html" style="color:inherit">Privacy policy</a> · v1.4</div>
+   <div class="small muted" style="margin-top:10px"><a href="privacy.html" style="color:inherit">Privacy policy</a> · v1.5</div>
    <div class="btns"><button class="btn sec" id="help">How to play</button><button class="btn red" id="reset" ${UI.running?'disabled':''}>New life</button></div></div>`;
  }
  if(UI.tab==='log'){body=`${trophyHtml()}<div class="card"><h2>Diary</h2>${S.log.map(l=>`<div class="logi ${l.c}"><span class="d">Day ${l.d}</span><span>${esc(l.t)}</span></div>`).join('')||'<div class="muted">Nothing yet.</div>'}</div>`}
@@ -1859,6 +1861,10 @@ function bind(){
  document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{S.look.gender=b.dataset.sg;save();render();speak(line('wake'))});
  document.querySelectorAll('[data-sst]').forEach(b=>b.onclick=()=>{S.look.style=b.dataset.sst;save();render()});
  document.querySelectorAll('[data-slikes]').forEach(b=>b.onclick=()=>{S.likes=b.dataset.slikes;save();render()});
+ document.querySelectorAll('[data-music]').forEach(b=>b.onclick=()=>{S.music=b.dataset.music==='on';UI.audioOK=true;save();musSync();render()});
+ document.querySelectorAll('[data-musvol]').forEach(b=>b.onclick=()=>{S.musVol=b.dataset.musvol;save();musSync();render()});
+ document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>switchSlot(+b.dataset.slot));
+ on('savefile',()=>{saveFile();toast('Save file downloaded ✓')});on('loadfilebtn',()=>$('#loadfile').click());{const lf=document.getElementById('loadfile');if(lf)lf.onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])}}
  on('rbapply',applyComeback);on('rbdone',()=>{comebackDone();save();render()});
  document.querySelectorAll('[data-faith]').forEach(b=>b.onclick=()=>{const k=b.dataset.faith;if(S.faith.type===k)return;S.faith={type:k,c:k==='none'?0:15};log(k==='none'?'Stepped away from faith.':`Began a faith journey: ${FAITHS[k].n}.`,'p');save();render()});
  on('ext',applyExternal);on('help',help);on('testvoice',()=>{const k=pick(['wake','promoted','payday','pub','commute']);speak(line(k))});
@@ -2253,6 +2259,57 @@ EVENTS.push(
   {l:'Give them more time',f:()=>{kb(tk(),2);S.money-=150;return 'Patience. Everyone\'s timeline is different.'}}]},
 );
 
+/* ===== v11: background music (generated live, no audio files) ===== */
+const MUS={on:false,want:'day',mood:null,next:0,step:0,bar:0,timer:null};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const MOODS={
+ day:{bpm:86,prog:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],bass:[36,33,29,31],k:[0,7,10],s:[4,12],h:[0,2,4,6,8,10,12,14],mel:.22,scale:[72,74,76,79,81],lp:2400,swing:.12},
+ work:{bpm:92,prog:[[62,65,69,72],[59,65,67,71],[60,64,67,71],[61,64,67,70]],bass:[38,31,36,33],k:[0,8],s:[4,12],h:[0,2,4,6,8,10,12,14],mel:.12,scale:[74,76,77,79,81,84],lp:2000,swing:.08},
+ night:{bpm:70,prog:[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]],bass:[33,29,36,31],k:[0,10],s:[8],h:[0,4,8,12],mel:.18,scale:[69,72,74,76,79],lp:1400,swing:.15},
+ club:{bpm:122,prog:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],bass:[45,41,36,43],k:[0,4,8,12],s:[4,12],h:[2,6,10,14],mel:.1,scale:[69,72,74,76,79],lp:3200,swing:0,offbass:1},
+ holiday:{bpm:104,prog:[[60,64,67],[65,69,72],[57,60,64],[55,59,62]],bass:[36,41,33,31],k:[0,3,8,11],s:[6,14],h:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],mel:.3,scale:[72,74,76,79,81,84],lp:3000,swing:.05},
+ worship:{bpm:66,prog:[[60,64,67],[65,69,72],[67,71,74],[60,64,67]],bass:[36,41,43,36],k:[],s:[],h:[],mel:.14,scale:[72,74,76,79,81],lp:1800,swing:0},
+ sad:{bpm:62,prog:[[57,60,64],[53,57,60],[52,55,59],[57,60,64]],bass:[33,29,28,33],k:[],s:[],h:[],mel:.12,scale:[69,71,72,76],lp:1200,swing:0},
+};
+function musMood(){if(!S)return 'day';if(UI.tempPose==='sad'||S.grief||S.loc==='sick')return 'sad';const l=S.loc,h=S.clock;
+ if(l==='club')return 'club';if(l==='holiday')return 'holiday';if(l==='worship')return 'worship';
+ if(h>=20||h<6)return 'night';if(['office','job2','tube','car'].includes(l)&&isWd())return 'work';return 'day'}
+function musNodes(){const a=ac();if(!a)return null;if(!MUS.out){MUS.out=a.createGain();MUS.out.gain.value=0;MUS.out.connect(a.destination);MUS.lp=a.createBiquadFilter();MUS.lp.type='lowpass';MUS.lp.frequency.value=2400;MUS.lp.connect(MUS.out);
+ const b=a.createBuffer(1,a.sampleRate*.4,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=b}return a}
+function env(a,node,t,peak,att,dec){const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0005,t+att+dec);node.connect(g);return g}
+function vOsc(a,type,f,t,peak,att,dec){const o=a.createOscillator();o.type=type;o.frequency.value=f;const g=env(a,o,t,peak,att,dec);g.connect(MUS.lp);o.start(t);o.stop(t+att+dec+.05)}
+function vNoise(a,t,peak,dec,ftype,freq){const n=a.createBufferSource();n.buffer=MUS.noise;const f=a.createBiquadFilter();f.type=ftype;f.frequency.value=freq;n.connect(f);const g=env(a,f,t,peak,.002,dec);g.connect(MUS.out);n.start(t);n.stop(t+dec+.05)}
+function vKick(a,t){const o=a.createOscillator();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);const g=env(a,o,t,.55,.002,.28);g.connect(MUS.out);o.start(t);o.stop(t+.35)}
+function musStep(a,M,st,t){const sx=60/M.bpm/4,ci=MUS.bar%M.prog.length,ch=M.prog[ci];
+ if(st===0)ch.forEach(n=>vOsc(a,'triangle',mtof(n),t,.035,.35,sx*16));
+ if(st===0||(M.offbass?st%4===2:st===10))vOsc(a,'sine',mtof(M.bass[ci]),t,.16,.01,M.offbass?sx*1.5:sx*5);
+ if(M.k.includes(st))vKick(a,t);
+ if(M.s.includes(st))vNoise(a,t,.09,.14,'bandpass',1800);
+ if(M.h.includes(st))vNoise(a,t,M===MOODS.holiday?.025:.035,.04,'highpass',7000);
+ if(st%2===0&&Math.random()<M.mel){const n=pick(M.scale);vOsc(a,'sine',mtof(n),t,.05,.01,sx*3);vOsc(a,'triangle',mtof(n),t,.015,.01,sx*2)}}
+function musTick(){const a=MUS.ctx;if(!a||!MUS.on)return;
+ while(MUS.next<a.currentTime+.15){if(MUS.step===0){if(MUS.mood!==MUS.want){MUS.mood=MUS.want;MUS.lp.frequency.setTargetAtTime(MOODS[MUS.mood].lp,a.currentTime,.4)}}
+  const M=MOODS[MUS.mood||'day'];musStep(a,M,MUS.step,MUS.next);
+  const sx=60/M.bpm/4,sw=(MUS.step%2===0?1+M.swing:1-M.swing);MUS.next+=sx*sw;MUS.step=(MUS.step+1)%16;if(MUS.step===0)MUS.bar++}}
+function musVol(){return ({low:.35,mid:.6,high:.9})[(S&&S.musVol)||'mid']}
+function musStart(){if(MUS.on)return;const a=musNodes();if(!a)return;MUS.ctx=a;MUS.on=true;MUS.want=musMood();MUS.mood=null;MUS.step=0;MUS.next=a.currentTime+.08;
+ MUS.out.gain.cancelScheduledValues(a.currentTime);MUS.out.gain.setTargetAtTime(musVol(),a.currentTime,.6);MUS.timer=setInterval(musTick,25)}
+function musStop(){if(!MUS.on)return;MUS.on=false;clearInterval(MUS.timer);try{MUS.out.gain.setTargetAtTime(0,MUS.ctx.currentTime,.25)}catch(e){}}
+const musWanted=()=>S?S.music!==false:true;
+function musSync(){if(musWanted()&&!document.hidden&&UI.audioOK){musStart();MUS.want=musMood();try{MUS.out.gain.setTargetAtTime(musVol(),MUS.ctx.currentTime,.3)}catch(e){}}else musStop()}
+document.addEventListener('pointerdown',()=>{if(!UI.audioOK){UI.audioOK=true;musSync()}},{capture:true});
+document.addEventListener('visibilitychange',musSync);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mtoggle');if(!b||!S)return;S.music=!musWanted();UI.audioOK=true;save();musSync();b.textContent=S.music?'🎵':'🔇';toast(S.music?'🎵 Music on':'🔇 Music off')});
+/* ===== v11: safer saves, save slots, save files ===== */
+const slotKey=n=>n===1?'n2f-london-v1':'n2f-london-v1-s'+n;
+const curSlot=()=>{try{return +(localStorage.getItem('n2f-slot')||1)}catch(e){return 1}};
+function slotInfo(n){try{const r=localStorage.getItem(slotKey(n));if(!r)return null;const x=JSON.parse(r);return x&&x.v===1?x:null}catch(e){return null}}
+function switchSlot(n){if(S)save();try{localStorage.setItem('n2f-slot',String(n))}catch(e){}SAVE=slotKey(n);S=slotInfo(n);UI.dead=false;migrate();UI.tab='today';render();scrollTo(0,0);toast(S?`Loaded save ${n}`:`Save slot ${n}: start a new life`)}
+function saveFile(){const blob=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`nine-to-five-${(S.name||'save').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}-day${S.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function loadFile(f){const r=new FileReader();r.onload=async()=>{let cs=null;try{cs=JSON.parse(r.result)}catch(e){cs=importCode(String(r.result))}if(!cs||cs.v!==1)return toast('That file isn\'t a Nine to Five save');if(await confirmBox(`<h2>Load this save?</h2><div class="small">${saveSummary(cs)}</div><div class="small muted" style="margin-top:6px">It replaces the game in this slot.</div>`,'Load'))adopt(cs,'💾 Save loaded')};r.readAsText(f)}
+function slotsHtml(){return `<div class="small muted" style="margin-top:10px">Save slots on this device</div>${[1,2,3].map(n=>{const x=n===curSlot()?S:slotInfo(n);return `<div class="row"><div style="flex:1;font-size:13px"><b>Slot ${n}</b>${n===curSlot()?' <span class="tag g">playing</span>':''}<div class="small muted">${x?`${esc(x.name)} · Day ${x.day} · ${money(x.money||0)}`:'Empty'}</div></div>${n===curSlot()?'':`<button class="btn sm sec" data-slot="${n}" ${UI.running?'disabled':''}>${x?'Load':'New game'}</button>`}</div>`}).join('')}`}
+window.addEventListener('pagehide',()=>{if(S&&!UI.running)save()});
+
 /* ---------- boot & cloud save ---------- */
 function migrate(){
  if(S){if(S.inv&&S.inv.lisa===undefined){S.inv.lisa=0;S.invCost.lisa=0}if(!S.goals)S.goals={};if(!S.lisaYr)S.lisaYr={};if(!S.commuteMode)S.commuteMode='tube';if(S.age0===undefined){Object.assign(S,{age0:22,bmonth:5,roots:'london',fam:{mood:70,missed:0,given:0,allow:0},inv:{lisa:0,isa:0,index:0,crypto:0,ngx:0},invCost:{lisa:0,isa:0,index:0,crypto:0,ngx:0},props:[],ownHome:null,credit:620,rate:.05,kids:[],cal:{},res:null,leaveDays:0,bestTier:1})}if(!S.rel)S.rel={status:'single',love:0};if(!S.pas)S.pas={football:0,music:0,photo:0,fashion:0,content:0};if(!S.evCool)S.evCool={};if(S.sickDays===undefined)S.sickDays=0;if(!S.dialect)S.dialect=HOME_DIA[S.home]||'standard';if(S.voice===undefined)S.voice=true;if(S.sfx===undefined)S.sfx=true;if(!S.vpitch)S.vpitch='mid';if(S.speed==='normal'||!S.speed)S.speed='normal'}
@@ -2311,6 +2368,7 @@ render();
 if(IN_CLAUDE)cloudInit();
 (async()=>{try{const P=NATIVE('Preferences');if(P&&!S){const r=await P.get({key:SAVE});if(r&&r.value){const cs=JSON.parse(r.value);if(cs&&cs.v===1)adopt(cs,'Welcome back!')}}}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!IN_CLAUDE&&!CAP)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
