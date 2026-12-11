@@ -1002,7 +1002,7 @@ const ACH=[
  ['bigfam','👨‍👩‍👧‍👦 Big family','Have 3 kids',()=>S.kids.length>=3],
  ['founder','💡 Founder','Start your own business',()=>!!S.biz],
  ['exit','💰 The exit','Sell your business',()=>S.exited],
- ['stylish','👕 Best dressed','Own every outfit',()=>Object.keys(OUTFITS).filter(k=>!OUTFITS[k].hidden).every(k=>S.wardrobe[k])],
+ ['stylish','👕 Best dressed','Own every outfit',()=>Object.keys(OUTFITS).filter(k=>!OUTFITS[k].hidden&&!OUTFITS[k].prem).every(k=>S.wardrobe[k])],
  ['interior','🛋️ Interior designer','Home comfort 40+',()=>comfort()>=40],
  ['squad','👯 Ride or die','All friends above 80',()=>S.friends.length>=3&&S.friends.every(f=>f.bond>=80)],
  ['pension','🏦 Future-proof','Pension pot of £100k',()=>(S.pension||0)>=100000],
@@ -1283,7 +1283,7 @@ function sceneSvg(enter){
     front+=['z1','z2','z3'].map((c,i)=>`<text class="zz ${c}" x="${170+i*4}" y="112" font-size="${12+i*3}" font-weight="700" fill="#141a33" font-family="Space Grotesk,sans-serif">Z</text>`).join('');
     if(loc==='sick')front+=`<g transform="translate(320,134)"><rect x="-12" y="-10" width="24" height="12" fill="#6ec1ff"/><path d="M-4 -10 q4 -8 8 0" fill="#fff"/></g>`;
    } else if(sit){
-    if(['chill','rest','takeaway'].includes(act))back+=`<rect x="150" y="126" width="30" height="20" fill="#5a4636"/>${S.decor.tv===2?'<rect x="96" y="66" width="118" height="66" rx="3" fill="#111"/><rect class="flick" x="100" y="70" width="110" height="58" fill="#5fb2ff"/>':'<rect x="124" y="84" width="82" height="46" rx="3" fill="#111"/><rect class="flick" x="128" y="88" width="74" height="38" fill="#5fb2ff"/>'}<rect x="134" y="94" width="30" height="16" fill="#ffcf2e" opacity=".7" class="flick"/>`;
+    if(['chill','rest','takeaway'].includes(act))back+=`<rect x="150" y="126" width="30" height="20" fill="#5a4636"/>${S.decor.tv>=2?'<rect x="96" y="66" width="118" height="66" rx="3" fill="#111"/><rect class="flick" x="100" y="70" width="110" height="58" fill="#5fb2ff"/>':'<rect x="124" y="84" width="82" height="46" rx="3" fill="#111"/><rect class="flick" x="128" y="88" width="74" height="38" fill="#5fb2ff"/>'}<rect x="134" y="94" width="30" height="16" fill="#ffcf2e" opacity=".7" class="flick"/>`;
     back+=`<rect x="214" y="104" width="112" height="40" rx="10" fill="${DECOR.sofa[S.decor.sofa].col}"/><rect x="206" y="118" width="16" height="30" rx="6" fill="${DECOR.sofa[S.decor.sofa].col}" opacity=".8"/><rect x="318" y="118" width="16" height="30" rx="6" fill="${DECOR.sofa[S.decor.sofa].col}" opacity=".8"/>`;
     front+=`<rect x="214" y="134" width="112" height="14" rx="5" fill="${DECOR.sofa[S.decor.sofa].col}" opacity=".85"/>`;
    } else if(act==='content'){
@@ -1436,6 +1436,13 @@ function tone(f,t0,d,type='sine',vol=.12){if(S&&!S.sfx)return;const a=ac();if(!a
 const SFX={engine:()=>{tone(70,0,.6,'sawtooth',.07);tone(95,.15,.7,'sawtooth',.06);tone(130,.4,.5,'sawtooth',.05)},pop:()=>tone(660,0,.08,'triangle',.08),ching:()=>{tone(1320,0,.12,'triangle');tone(1760,.08,.3,'triangle')},chime:()=>{tone(784,0,.35,'sine',.1);tone(587,.32,.55,'sine',.1)},
  fanfare:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,i===5?.6:.25,'square',.06)),ping:()=>{tone(988,0,.15,'sine',.1);tone(1318,.1,.2,'sine',.08)},
  thud:()=>{tone(110,0,.5,'sawtooth',.1);tone(70,.15,.7,'sawtooth',.1)},step:()=>tone(160+Math.random()*40,0,.05,'square',.03),sad:()=>{tone(392,0,.3,'triangle',.08);tone(311,.28,.6,'triangle',.08)}};
+/* iOS/Safari audio unlock: play even with the silent switch on */
+const SILENT_WAV='data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function audioUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const a=ac();if(a){try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}}
+ if(!UI.silentEl){try{const el=document.createElement('audio');el.src=SILENT_WAV;el.loop=true;el.setAttribute('playsinline','');el.volume=0.01;UI.silentEl=el;const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{UI.silentEl=null})}catch(e){UI.silentEl=null}}
+ if(!UI.audioOK){UI.audioOK=true}try{musSync()}catch(e){}}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,audioUnlock,{capture:true,passive:true}));
 document.addEventListener('pointerdown',()=>{ac();if(!UI.spUnlocked&&'speechSynthesis' in window){UI.spUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}});
 
 /* ---------- character creation ---------- */
@@ -1799,7 +1806,7 @@ function render(){
   <div class="card"><h3>⚙️ Settings</h3><div class="small muted">Animation speed</div><div class="seg" style="margin-top:6px">${['normal','fast','instant'].map(s=>`<button data-speed="${s}" class="${S.speed===s?'on':''}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div>
   <div class="small muted" style="margin-top:10px">Mini-games (seat grab, presentations, interviews)</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-mini="${k}" class="${(S.mini!==false?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>
    ${IN_CLAUDE?'':'<!--'}<div class="small muted" style="margin-top:10px">Show me on the leaderboard</div><div class="seg" style="margin-top:6px">${[['on','On'],['off','Off']].map(([k,n])=>`<button data-board="${k}" class="${(S.board!==false?'on':'off')===k?'on':''}">${n}</button>`).join('')}</div>${IN_CLAUDE?'':'-->'}
-   <div class="small muted" style="margin-top:10px"><a href="privacy.html" style="color:inherit">Privacy policy</a> · v1.5</div>
+   <div class="small muted" style="margin-top:10px"><a href="privacy.html" style="color:inherit">Privacy policy</a> · v1.7</div>
    <div class="btns"><button class="btn sec" id="help">How to play</button><button class="btn red" id="reset" ${UI.running?'disabled':''}>New life</button></div></div>`;
  }
  if(UI.tab==='log'){body=`${trophyHtml()}<div class="card"><h2>Diary</h2>${S.log.map(l=>`<div class="logi ${l.c}"><span class="d">Day ${l.d}</span><span>${esc(l.t)}</span></div>`).join('')||'<div class="muted">Nothing yet.</div>'}</div>`}
@@ -2298,7 +2305,7 @@ function musStop(){if(!MUS.on)return;MUS.on=false;clearInterval(MUS.timer);try{M
 const musWanted=()=>S?S.music!==false:true;
 function musSync(){if(musWanted()&&!document.hidden&&UI.audioOK){musStart();MUS.want=musMood();try{MUS.out.gain.setTargetAtTime(musVol(),MUS.ctx.currentTime,.3)}catch(e){}}else musStop()}
 document.addEventListener('pointerdown',()=>{if(!UI.audioOK){UI.audioOK=true;musSync()}},{capture:true});
-document.addEventListener('visibilitychange',musSync);
+document.addEventListener('visibilitychange',()=>{musSync();try{if(UI.silentEl){document.hidden?UI.silentEl.pause():UI.silentEl.play().catch(()=>{})}}catch(e){}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mtoggle');if(!b||!S)return;S.music=!musWanted();UI.audioOK=true;save();musSync();b.textContent=S.music?'🎵':'🔇';toast(S.music?'🎵 Music on':'🔇 Music off')});
 /* ===== v11: safer saves, save slots, save files ===== */
 const slotKey=n=>n===1?'n2f-london-v1':'n2f-london-v1-s'+n;
@@ -2309,6 +2316,226 @@ function saveFile(){const blob=new Blob([JSON.stringify(S)],{type:'application/j
 function loadFile(f){const r=new FileReader();r.onload=async()=>{let cs=null;try{cs=JSON.parse(r.result)}catch(e){cs=importCode(String(r.result))}if(!cs||cs.v!==1)return toast('That file isn\'t a Nine to Five save');if(await confirmBox(`<h2>Load this save?</h2><div class="small">${saveSummary(cs)}</div><div class="small muted" style="margin-top:6px">It replaces the game in this slot.</div>`,'Load'))adopt(cs,'💾 Save loaded')};r.readAsText(f)}
 function slotsHtml(){return `<div class="small muted" style="margin-top:10px">Save slots on this device</div>${[1,2,3].map(n=>{const x=n===curSlot()?S:slotInfo(n);return `<div class="row"><div style="flex:1;font-size:13px"><b>Slot ${n}</b>${n===curSlot()?' <span class="tag g">playing</span>':''}<div class="small muted">${x?`${esc(x.name)} · Day ${x.day} · ${money(x.money||0)}`:'Empty'}</div></div>${n===curSlot()?'':`<button class="btn sm sec" data-slot="${n}" ${UI.running?'disabled':''}>${x?'Load':'New game'}</button>`}</div>`}).join('')}`}
 window.addEventListener('pagehide',()=>{if(S&&!UI.running)save()});
+
+/* ===== v12: dreads, store, premium & story packs ===== */
+const STORE_URL='https://ko-fi.com/ninetofivelondon/shop';   // your Ko-fi shop / Gumroad link goes here
+const TIP_URL='https://ko-fi.com/ninetofivelondon';     // your Ko-fi tip page goes here
+const PACKS={
+ premium:{n:'Premium Life',e:'💎',p:'£3.99',d:['3 extra save slots (6 in total)','🧭 Career Coach: tells you exactly what to work on','⏩ Auto 3 months at full speed','↩️ Second Chance: rewind a disaster (once a year)','2 extra starting fates','💎 Supporter badge']},
+ style:{n:'Style Pack',e:'💇🏾',p:'£1.49',d:['5 hairstyles: waves, high top, cornrows, loc bun, afro','3 outfits: designer fit, owambe aso-ebi, tech fleece','3 luxury home upgrades']},
+ tech:{n:'Tech & AI Life',e:'🤖',p:'£1.99',d:['8 stories: AI at work, layoffs, startup equity, 3am outages, hackathons, crypto bros']},
+ nhs:{n:'NHS Life',e:'🏥',p:'£1.99',d:['New career: NHS Management, Band 3 to Chief Executive','8 NHS stories: winter pressures, strikes, inspections, bank shifts']},
+ boss:{n:'Boss Moves',e:'🚀',p:'£1.99',d:['8 business stories: investor panel pitch, going viral, copycats, big contracts, pop-up shops']},
+ diaspora:{n:'Diaspora Life',e:'✈️',p:'£1.99',d:['8 stories: weddings back home, the family house, black tax, sponsoring a cousin, owambe season, jollof wars']},
+ all:{n:'Everything Bundle',e:'👑',p:'£7.99',d:['Every pack above, plus everything added later']}
+};
+const PFX={PREM:'premium',STYL:'style',TECH:'tech',NHSL:'nhs',BOSS:'boss',DIAS:'diaspora',ALLP:'all'};
+const NATIVE_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function devOwned(){try{return JSON.parse(localStorage.getItem('n2f-owned')||'[]')}catch(e){return []}}
+function owned(p){const a=devOwned().concat((S&&S.owned)||[]);return a.includes('all')||a.includes(p)}
+function grant(p){const a=devOwned();if(!a.includes(p)){a.push(p);try{localStorage.setItem('n2f-owned',JSON.stringify(a))}catch(e){}}if(S){S.owned=S.owned||[];if(!S.owned.includes(p))S.owned.push(p);save()}}
+function syncOwned(){if(S&&S.owned)S.owned.forEach(p=>{const a=devOwned();if(!a.includes(p)){a.push(p);try{localStorage.setItem('n2f-owned',JSON.stringify(a))}catch(e){}}});if(S){const d=devOwned();S.owned=[...new Set([...(S.owned||[]),...d])]}}
+function h32(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+const CODE_SALT='n2f-ldn-2026-paschal';
+function codeCheck(pre,body){return (h32(CODE_SALT+'|'+pre+'|'+body).toString(36).toUpperCase()+'0000').slice(0,4)}
+function redeem(raw){const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==13)return null;const pre=c.slice(0,4),body=c.slice(4,9),chk=c.slice(9);if(!PFX[pre]||codeCheck(pre,body)!==chk)return null;return PFX[pre]}
+function packHtml(k){const P=PACKS[k],own=owned(k);return `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;align-items:center;gap:8px"><div style="font-size:26px">${P.e}</div><div style="flex:1"><b>${P.n}</b><div class="small muted">${P.p} · one-off</div></div>${own?'<span class="tag g">Unlocked ✓</span>':`<button class="btn sm" data-buypack="${k}">${P.p}</button>`}</div><div class="small" style="margin-top:6px">${P.d.map(x=>'• '+x).join('<br>')}</div></div>`}
+function openStore(focus){if(NATIVE_APP)return toast('The store is coming to the app soon');UI.lockModal=false;
+ const order=focus&&PACKS[focus]?[focus,...Object.keys(PACKS).filter(k=>k!==focus)]:Object.keys(PACKS);
+ const s=openModal(`<h2>💎 Store</h2><div class="small muted">Everything is a one-off purchase. No ads, no loot boxes, nothing you have to buy to enjoy the game.</div>${order.map(packHtml).join('')}
+ <div class="card" style="padding:12px"><b>🔑 Got a code?</b><div class="small muted">After buying you get an unlock code by email. Enter it here.</div><div style="display:flex;gap:6px;margin-top:8px"><input id="codein" placeholder="e.g. PREM-ABCDE-1234" style="flex:1;font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);text-transform:uppercase"><button class="btn sm" id="coderedeem">Unlock</button></div></div>
+ ${TIP_URL?`<a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:4px" href="${TIP_URL}" target="_blank" rel="noopener">☕ Buy me a Supermalt (tip)</a>`:''}
+ <div class="small muted" style="margin-top:8px">Unlocks are saved on this device and inside your save, so they move with your backup code.</div><button class="btn sec" style="margin-top:10px" id="storeclose">Close</button>`);
+ s.querySelector('#storeclose').onclick=()=>{closeModal();if(S)render();else renderCreate()};
+ s.querySelectorAll('[data-buypack]').forEach(b=>b.onclick=()=>{if(STORE_URL)window.open(STORE_URL,'_blank','noopener');else toast('🛍️ The shop opens very soon. Check back!')});
+ s.querySelector('#coderedeem').onclick=()=>{const p=redeem(s.querySelector('#codein').value);if(!p){SFX.thud();return toast('That code isn\'t valid. Check it and try again.')}
+  grant(p);SFX.fanfare();confetti();toast(`${PACKS[p].e} ${PACKS[p].n} unlocked!`);closeModal();openStore(p)};}
+
+/* ---- dreads (free) + style pack hair ---- */
+STYLES.push(['dreads','Dreads'],['waves','Waves 💎'],['hightop','High top 💎'],['cornrows','Cornrows 💎'],['locbun','Loc bun 💎'],['afro','Afro 💎']);
+const PREM_STYLES=['waves','hightop','cornrows','locbun','afro'];
+const strand=(x1,y1,x2,y2,c,w=4.4)=>`<path d="M${x1} ${y1} Q${(x1+x2)/2+(x2>50?2:-2)} ${(y1+y2)/2} ${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/><path d="M${x1} ${y1} Q${(x1+x2)/2+(x2>50?2:-2)} ${(y1+y2)/2} ${x2} ${y2}" stroke="#fff" stroke-opacity=".18" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/>`;
+const XHAIR={
+ dreads:h=>({back:[[30,30,25,70],[34,24,30,74],[40,20,37,72],[60,20,63,72],[66,24,70,74],[70,30,75,70],[45,18,44,66],[55,18,56,66]].map(a=>strand(...a,h)).join(''),
+  front:`<path d="M30 37 Q29 13 50 13 Q71 13 70 37 Q66 24 50 23 Q34 24 30 37Z" fill="${h}"/>${strand(34,24,31,54,h,4)}${strand(66,24,69,54,h,4)}${[38,44,50,56,62].map(x=>`<circle cx="${x}" cy="${x===50?15:17}" r="3" fill="${h}"/>`).join('')}`}),
+ waves:h=>({back:'',front:`<path d="M31 35 Q30 16 50 16 Q70 16 69 35 Q66 26 50 26 Q35 26 31 35Z" fill="${h}"/>${[0,1,2].map(i=>`<path d="M${36+i*3} ${30-i*4} Q50 ${22-i*4} ${64-i*3} ${30-i*4}" stroke="#fff" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`}),
+ hightop:h=>({back:'',front:`<path d="M32 34 L32 4 Q50 1 68 4 L68 34 Q62 25 50 25 Q38 25 32 34Z" fill="${h}"/><path d="M32 4 Q50 1 68 4" stroke="#fff" stroke-opacity=".15" stroke-width="2" fill="none"/>`}),
+ cornrows:h=>({back:'',front:`<path d="M31 37 Q30 15 50 15 Q70 15 69 37 Q66 25 50 25 Q34 25 31 37Z" fill="${h}"/>${[36,43,50,57,64].map(x=>`<path d="M${x} 25 Q${x+(x-50)*.15} 18 ${50+(x-50)*.5} 15" stroke="#fff" stroke-opacity=".25" stroke-width="1.1" stroke-dasharray="2 1.5" fill="none"/>`).join('')}`}),
+ locbun:h=>({back:[[32,30,29,58],[68,30,71,58]].map(a=>strand(...a,h)).join(''),front:`${[[-6,8],[0,4],[6,8],[-3,12],[3,12]].map(([dx,dy])=>`<circle cx="${50+dx}" cy="${dy}" r="5" fill="${h}"/>`).join('')}<path d="M31 36 Q30 15 50 15 Q70 15 69 36 Q66 24 50 23 Q34 24 31 36Z" fill="${h}"/>${[40,47,53,60].map(x=>`<path d="M${x} 24 L${50+(x-50)*.3} 15" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"/>`).join('')}`}),
+ afro:h=>({back:`<circle cx="50" cy="30" r="27" fill="${h}"/>`,front:`<path d="M30 34 Q31 18 50 17 Q69 18 70 34 Q64 24 50 24 Q36 24 30 34Z" fill="${h}"/>`}),
+};
+{const _hp=hairParts;hairParts=function(L){const f=XHAIR[L&&L.style];return f?f(L.hair):_hp(L)}}
+
+/* ---- style pack outfits & decor ---- */
+Object.assign(OUTFITS,{designer:{n:'Designer fit 💎',p:900,col:'#141414',prem:'style'},owambe:{n:'Owambe aso-ebi 💎',p:300,col:'#d4a017',prem:'style'},fleece:{n:'Tech fleece tracksuit 💎',p:220,col:'#3d4f66',prem:'style'}});
+DECOR.sofa.push({n:'Designer modular sofa 💎',c:16,p:5200,col:'#c9a227',prem:'style'});
+DECOR.tv.push({n:'Home cinema room 💎',c:13,p:4800,prem:'style'});
+DECOR.bed.push({n:'Hotel-style suite 💎',c:13,p:3900,prem:'style'});
+
+/* ---- premium fates & NHS career ---- */
+Object.assign(FATES,{scholar:{n:'Scholarship kid 💎',e:'🎓',d:'Full scholarship to a top uni. Sharper skills and a strong network from day one, but your family is counting on you.',prem:'premium'},
+ heir:{n:'Family business heir 💎',e:'🏪',d:'You grew up running the family shop. £8,000 saved, a head for business and a ready-made side income, plus family drama.',prem:'premium'}});
+IND.nhs={n:'NHS Management',e:'🏥',craft:'Operations',office:'Denmark Hill',mult:.82,prem:'nhs',ranks:['Band 3 Admin Officer','Band 4 Coordinator','Band 5 Service Officer','Band 6 Service Manager','Band 7 Senior Manager','Band 8a Head of Service','Band 8c Associate Director','Director of Operations','Chief Operating Officer','Chief Executive']};
+{const _as=applyStart;applyStart=function(C){_as(C);if(C.fate==='scholar'){S.sk.craft+=1;S.sk.comm+=.6;S.sk.net+=1;S.fam.mood=Math.min(100,S.fam.mood+10)}
+ if(C.fate==='heir'){S.money+=8000;S.sk.lead+=.8;S.sk.comm+=.4;S.pas.fashion=Math.max(S.pas.fashion,1.5)}}}
+
+/* ---- locks: mark and guard premium items everywhere ---- */
+function lockOf(b){const d=b.dataset;
+ if(d.style&&PREM_STYLES.includes(d.style))return 'style';if(d.sst&&PREM_STYLES.includes(d.sst))return 'style';
+ if(d.cfate&&FATES[d.cfate]&&FATES[d.cfate].prem)return FATES[d.cfate].prem;
+ const ik=d.ind||d.retrain;if(ik&&IND[ik]&&IND[ik].prem)return IND[ik].prem;
+ if(d.outfit&&OUTFITS[d.outfit]&&OUTFITS[d.outfit].prem)return OUTFITS[d.outfit].prem;
+ if(d.decor&&S){const nx=DECOR[d.decor][S.decor[d.decor]+1];if(nx&&nx.prem)return nx.prem}
+ return null}
+const LOCKSEL='[data-style],[data-sst],[data-cfate],[data-ind],[data-retrain],[data-outfit],[data-decor]';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(LOCKSEL);if(!b)return;const p=lockOf(b);if(p&&!owned(p)){e.stopPropagation();e.preventDefault();openStore(p)}},{capture:true});
+let lockRaf=0;function markLocks(){lockRaf=0;document.querySelectorAll(LOCKSEL).forEach(b=>{const p=lockOf(b),lk=p&&!owned(p);if(lk&&!b.querySelector('.lk')){b.insertAdjacentHTML('beforeend','<span class="lk" style="margin-left:4px">🔒</span>')}else if(!lk){const x=b.querySelector('.lk');if(x)x.remove()}})}
+new MutationObserver(()=>{if(!lockRaf)lockRaf=requestAnimationFrame(markLocks)}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{if(!lockRaf)lockRaf=requestAnimationFrame(markLocks)}).observe(document.getElementById('modal')||document.body,{childList:true,subtree:true});
+
+/* ---- top bar: store button + supporter badge ---- */
+{const _tb=topBar;topBar=function(){let h=_tb();if(owned('premium')||owned('all'))h=h.replace('</div><div class="ttl">',' <span title="Supporter">💎</span></div><div class="ttl">');
+ return NATIVE_APP?h:h.replace('<button id="mtoggle"','<button id="storebtn" aria-label="Store" style="border:0;background:none;font-size:20px;padding:4px">🛍️</button><button id="mtoggle"')}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#storebtn')&&!UI.running)openStore()});
+
+/* ---- Second Chance snapshots ---- */
+const snapKey=()=>SAVE+'-snap';
+{const _ld=liveDay;liveDay=async function(auto){try{if(S&&!S.over)localStorage.setItem(snapKey(),JSON.stringify(S))}catch(e){}return _ld(auto)}}
+function snapOk(){if(!owned('premium')||UI.running)return false;try{const x=localStorage.getItem(snapKey());return !!x&&(!S||S.scYear!==yr())}catch(e){return false}}
+async function secondChance(){let x=null;try{x=JSON.parse(localStorage.getItem(snapKey()))}catch(e){}if(!x)return toast('Nothing to rewind yet');
+ if(!await confirmBox(`<h2>↩️ Second Chance</h2><div>Rewind to the start of <b>day ${x.day}</b> and live it again? You get one rewind per in-game year.</div>`,'Rewind'))return;
+ S=x;S.scYear=yr();syncOwned();UI.dead=false;UI.tab='today';save();try{localStorage.removeItem(snapKey())}catch(e){}SFX.chime();log('↩️ Used a Second Chance and rewound the day.','g');render();scrollTo(0,0);toast('↩️ Rewound. Make it count.')}
+
+/* ---- Auto 3 months ---- */
+async function playQuarter(){if(UI.running||S.over)return;const sp=S.speed;S.speed='instant';UI.running=true;UI.auto=true;UI.stop=false;render();scrollTo({top:0,behavior:'smooth'});let n=0;
+ try{do{await liveDay(true);n++;if(S.over||UI.dead||UI.switched)break}while(n<21&&!UI.stop)}finally{S.speed=sp;UI.running=false;UI.stop=false;save();render();if(!S.over)toast(`3 months done · ${money(S.money)} in the bank`)}}
+
+/* ---- Career Coach ---- */
+const SKREQ={craft:'craft',comm:'comm',lead:'lead',net:'net'};
+function bestActs(k){const A=Object.entries(ACTS).filter(([,a])=>!a.hidden&&(k==='perf'?a.perf>0:k==='boss'?a.boss>0:a.sk&&a.sk[k]>0));
+ return A.sort((x,y)=>(k==='perf'?y[1].perf-x[1].perf:k==='boss'?y[1].boss-x[1].boss:y[1].sk[k]-x[1].sk[k])).slice(0,2).map(([,a])=>`${a.e} ${a.n}`)}
+function coachHtml(){if(founder()||(S.rb&&!S.rb.keepJob)||S.rank>=9)return '';
+ if(!owned('premium'))return `<div class="card" style="border:2px dashed var(--line)"><h3>🧭 Career Coach <span class="tag">💎 Premium</span></h3><div class="small muted">Tells you exactly which bar is holding you back and which activities fix it fastest.</div><button class="btn sm" style="margin-top:8px" data-openstore="premium">See Premium</button></div>`;
+ const R=reqs(S.rank+1),miss=R.filter(r=>r.c()<r.v-1e-9);
+ const tips=miss.map(r=>`<div class="small" style="margin-top:6px"><b>${r.l}</b>: ${r.c().toFixed(r.max===100?0:1)} → ${r.v.toFixed(r.max===100?0:1)}<br><span class="muted">Try: ${bestActs(r.k).join(' or ')||'keep showing up'}</span></div>`).join('');
+ const extra=[];if(S.stress>65)extra.push('😤 Your stress is high, which drags performance. Book a rest evening.');if(S.needs.energy<35)extra.push('🔋 Low energy. Sleep earlier this week.');if(miss.length===0)extra.push('✅ You meet every bar. Keep performance up until review day.');
+ return `<div class="card"><h3>🧭 Career Coach</h3><div class="small muted">${R.length-miss.length} of ${R.length} bars met for ${IND[S.ind].ranks[S.rank+1]}.</div>${tips}${extra.length?`<div class="result">${extra.join('<br>')}</div>`:''}</div>`}
+
+/* ---- render additions ---- */
+{const _r=render;render=function(){_r();if(!S)return;syncOwned();
+ if(S.over){const o=document.querySelector('.over');if(o&&snapOk()){o.insertAdjacentHTML('beforeend','<button class="btn" style="margin-top:10px" id="scbtn">↩️ Second Chance: rewind this day</button>');$('#scbtn').onclick=secondChance}return}
+ if(UI.tab==='today'){const w=$('#pweek');if(w)w.insertAdjacentHTML('afterend',`<button class="btn sec" id="pquarter" style="grid-column:span 2">⏩⏩ Auto 3 months${owned('premium')?'':' 🔒💎'}</button>`);const q=$('#pquarter');if(q)q.onclick=()=>owned('premium')?playQuarter():openStore('premium')}
+ if(UI.tab==='career'){const c=document.querySelector('#app .card');const h=coachHtml();if(c&&h)c.insertAdjacentHTML('beforebegin',h)}
+ if(UI.tab==='life'&&!NATIVE_APP){const first=document.querySelector('#app .card');const n=Object.keys(PACKS).filter(k=>k!=='all'&&owned(k)).length;
+  if(first)first.insertAdjacentHTML('beforebegin',`<div class="card"><h3>🛍️ Store</h3><div class="small muted">${owned('all')?'You own everything. Thank you for supporting the game! 💎':n?`You've unlocked ${n} pack${n>1?'s':''}. Thank you! 💎`:'Enjoying the game? Packs add new careers, stories, styles and time-savers. One-off prices, no ads.'}</div><div class="btns"><button class="btn sm" data-openstore="">Open store</button>${snapOk()?'<button class="btn sm sec" id="scbtn2">↩️ Rewind today</button>':''}</div></div>`);
+  const sc=$('#scbtn2');if(sc)sc.onclick=secondChance}
+ document.querySelectorAll('[data-openstore]').forEach(b=>b.onclick=()=>openStore(b.dataset.openstore||undefined))}}
+function syncOwnedOnce(){if(!UI.ownSynced){UI.ownSynced=true;syncOwned()}}
+{const _sh=slotsHtml;slotsHtml=function(){let h=_sh();if(owned('premium')){h+=[4,5,6].map(n=>{const x=n===curSlot()?S:slotInfo(n);return `<div class="row"><div style="flex:1;font-size:13px"><b>Slot ${n} 💎</b>${n===curSlot()?' <span class="tag g">playing</span>':''}<div class="small muted">${x?`${esc(x.name)} · Day ${x.day} · ${money(x.money||0)}`:'Empty'}</div></div>${n===curSlot()?'':`<button class="btn sm sec" data-slot="${n}" ${UI.running?'disabled':''}>${x?'Load':'New game'}</button>`}</div>`}).join('')}else h+=`<div class="small muted" style="margin-top:4px">💎 Premium adds 3 more save slots.</div>`;return h}}
+
+/* ---- story packs ---- */
+const sk=(k,v)=>skAdd(k,v);
+EVENTS.push(
+ /* Tech & AI Life */
+ {id:'t_ai',when:'work',w:1.3,cd:40,if:()=>owned('tech'),t:'🤖 The company rolls out an AI assistant',d:'Everyone gets access today. Half the office is panicking, the other half is pretending it wrote their emails all along.',o:[
+  {l:'Learn it properly',f:()=>{sk('craft',.5);perfAdd(8);return 'You become the team\'s go-to AI person. Your manager notices.'}},
+  {l:'Quietly automate half your job',f:()=>{if(Math.random()<.65){perfAdd(15);need('stress',-10);return 'Reports that took 3 hours now take 20 minutes. Nobody needs to know.'}bossAdd(-10);return 'It hallucinated a figure in your report. Awkward meeting with your boss.'}},
+  {l:'Ignore it',f:()=>{need('stress',5);return 'You do it the old way. A graduate does it faster with the AI. Hmm.'}}]},
+ {id:'t_layoff',when:'work',w:1,cd:60,if:()=>owned('tech')&&!founder()&&S.rank<=6,t:'📉 Layoff rumours',d:'A "town hall" appears in everyone\'s calendar. LinkedIn is full of #OpenToWork banners.',o:[
+  {l:'Update your CV & network hard',f:()=>{sk('net',.5);need('stress',8);return 'Three coffee chats this week. Whatever happens, you have options.'}},
+  {l:'Volunteer for redundancy (3 months\' pay)',f:()=>{const p=Math.round(S.salary*.25);S.money+=p;S.boss=50;S.perfHist=[];log(`Took voluntary redundancy (+${money(p)}) and walked into a new job.`,'g');return `You take ${money(p)} tax-efficient and land a new role at the same level two weeks later. Payday.`}},
+  {l:'Keep your head down',f:()=>{if(Math.random()<.75){perfAdd(6);return 'You survive the cut. Survivor guilt is real, though.'}need('stress',15);bossAdd(-10);return 'You survive, but your team gets halved. Double the work.'}}]},
+ {id:'t_equity',when:'any',w:.8,cd:200,if:()=>owned('tech')&&!S.techEq&&!founder()&&S.rank>=1,t:'🦄 A startup wants you',d:'Series A fintech. 10% pay cut, but 0.5% equity. "We\'re the next Monzo."',o:[
+  {l:'Join the rocketship',f:()=>{S.salary=Math.round(S.salary*.9);S.techEq={day:S.day};need('fun',15);return 'Free oat milk, ping pong and a dream. The equity vests in about a year.'}},
+  {l:'Stay put',f:()=>{bossAdd(5);return 'You mention the offer. Your boss suddenly finds budget for a "retention conversation".'}}]},
+ {id:'t_exit',when:'any',w:5,if:()=>owned('tech')&&S.techEq&&!S.techEq.done&&S.day-S.techEq.day>=84,t:'🦄 News about the startup',d:'Your equity has vested. The founders call an all-hands...',o:[
+  {l:'Find out',f:()=>{S.techEq.done=1;const r=Math.random();if(r<.2){const g=60000+Math.round(Math.random()*90000);S.money+=g;confetti();SFX.fanfare();log(`Startup acquired! Equity paid ${money(g)}. 🦄`,'p');return `ACQUIRED! Your 0.5% pays out <b>${money(g)}</b>.`}if(r<.6){S.money+=8000;return 'Modest acquisition. Your equity pays £8,000. Nice holiday.'}need('stress',10);return 'They ran out of runway. The equity is worth nothing. Lesson learned: salary pays rent.'}}]},
+ {id:'t_outage',when:'eve',w:1,cd:30,if:()=>owned('tech')&&['tech','cyber'].includes(S.ind),t:'🚨 3am: production is down',d:'Your phone screams. The on-call engineer isn\'t answering.',o:[
+  {l:'Jump on and fix it',f:()=>{need('energy',-30);sk('craft',.4);bossAdd(10);return 'Fixed by 5am. The CTO messages "legend" in the incident channel.'}},
+  {l:'Escalate and go back to sleep',f:()=>{bossAdd(-4);return 'Someone else fixes it. Nobody\'s impressed, but you slept.'}}]},
+ {id:'t_hack',when:'wk',w:1,cd:40,if:()=>owned('tech'),t:'💡 Weekend hackathon',d:'48 hours, free pizza, a £2,000 prize.',o:[
+  {l:'Enter with a team',f:()=>{need('energy',-25);sk('craft',.4);sk('net',.4);if(Math.random()<.15+S.sk.craft*.04){S.money+=2000;confetti();return 'You WIN. £2,000 and a recruiter in your DMs.'}return 'No prize, but you built something cool and met good people.'}},
+  {l:'Rest instead',f:()=>{need('energy',20);return 'A slow weekend. Sometimes that\'s the win.'}}]},
+ {id:'t_crypto',when:'work',w:.9,cd:60,if:()=>owned('tech'),t:'🪙 The crypto colleague',d:'"Bro, $LDN coin is going to 100x. Put in a grand. Trust me."',o:[
+  {l:'Put in £1,000',f:()=>{S.money-=1000;const r=Math.random();if(r<.15){S.money+=3500;return 'It actually pumped. You sell at the top: £3,500. Don\'t get used to it.'}if(r<.5){S.money+=400;return 'It drops 60%. You sell for £400 back.'}return 'Rug pull. The coin and the website vanish. £1,000 gone.'}},
+  {l:'"Bro, no."',f:()=>{S.scamWise=1;return 'He loses everything two weeks later. You buy him lunch.'}}]},
+ {id:'t_viral',when:'eve',w:.8,cd:60,if:()=>owned('tech'),t:'📱 Your LinkedIn post goes viral',d:'You posted about a lesson from work. 40,000 impressions and counting.',o:[
+  {l:'Lean in: post weekly',f:()=>{sk('net',.8);sk('comm',.3);return 'Recruiters, conference invites, and a few cringe comments. Worth it.'}},
+  {l:'Enjoy it and log off',f:()=>{need('fun',10);return 'Nice ego boost. Back to real life.'}}]},
+ /* NHS Life */
+ {id:'n_winter',when:'work',w:1.3,cd:35,if:()=>owned('nhs')&&S.ind==='nhs',t:'🥶 Winter pressures',d:'A&E is at 140% capacity. Every manager is asked to help with patient flow.',o:[
+  {l:'Get stuck in on the wards',f:()=>{need('energy',-20);need('stress',10);bossAdd(10);sk('lead',.4);return 'You sort out discharges till 9pm. The matron says you\'re "one of the good ones".'}},
+  {l:'Protect your own team\'s work',f:()=>{perfAdd(8);return 'Your projects stay on track, but people noticed you weren\'t there.'}}]},
+ {id:'n_strike',when:'work',w:1,cd:70,if:()=>owned('nhs')&&S.ind==='nhs',t:'🪧 Strike day',d:'Staff are walking out over pay. You\'re asked to help plan cover.',o:[
+  {l:'Plan cover fairly and visit the picket',f:()=>{sk('comm',.4);sk('lead',.3);return 'You keep patients safe and staff respect that you showed up with coffee.'}},
+  {l:'Just run the cover rota',f:()=>{perfAdd(10);bossAdd(4);return 'Smooth day operationally. Some colleagues are frosty with you.'}}]},
+ {id:'n_cqc',when:'work',w:.9,cd:70,if:()=>owned('nhs')&&S.ind==='nhs',t:'📋 The CQC inspectors are coming',d:'Inspection next week. Policies need updating, audits need finishing.',o:[
+  {l:'Late nights to get it perfect',f:()=>{need('stress',15);need('energy',-15);perfAdd(18);bossAdd(8);return 'The service is rated Good, with Outstanding for leadership. Your name is in the report.'}},
+  {l:'Do your bit, go home on time',f:()=>{perfAdd(6);return 'The rating is "Requires Improvement" in one area. Not your area, luckily.'}}]},
+ {id:'n_qi',when:'work',w:1,cd:50,if:()=>owned('nhs')&&S.ind==='nhs',t:'💡 Quality improvement idea',d:'You spot that clinic letters take 3 weeks to send. You could fix it.',o:[
+  {l:'Run a QI project',f:()=>{sk('lead',.6);sk('craft',.4);bossAdd(8);return 'Letters now go out in 3 days. You present it at the Trust QI showcase.'}},
+  {l:'Mention it to your manager',f:()=>{bossAdd(3);return 'They say it\'s a great idea and put it on "the list".'}}]},
+ {id:'n_thanks',when:'work',w:1,cd:40,if:()=>owned('nhs')&&S.ind==='nhs',t:'💌 A thank-you card',d:'A family writes to say how much the service helped their mum.',o:[
+  {l:'Pin it on the wall',f:()=>{need('stress',-15);need('fun',10);return 'Reminds you why you do this.'}}]},
+ {id:'n_bank',when:'eve',w:1,cd:20,if:()=>owned('nhs')&&S.ind==='nhs',t:'💷 Bank shifts available',d:'Weekend admin bank shifts at time and a half.',o:[
+  {l:'Take two shifts (+£380)',f:()=>{S.money+=380;need('energy',-25);need('fun',-10);return 'Tired, but the extra cash helps.'}},
+  {l:'Protect your weekend',f:()=>{need('fun',8);return 'Rest is productive too.'}}]},
+ {id:'n_panel',when:'work',w:.8,cd:60,if:()=>owned('nhs')&&S.ind==='nhs'&&S.rank>=3,t:'🧑‍⚖️ Sit on an interview panel',d:'You\'re asked to interview candidates for a Band 5 role.',o:[
+  {l:'Do it',f:()=>{sk('lead',.4);sk('comm',.3);return 'You learn a lot about what good answers sound like. Useful for your own interviews.'}},
+  {l:'Too busy',f:()=>{perfAdd(5);return 'You get through your inbox instead.'}}]},
+ {id:'n_pension',when:'any',w:.6,cd:200,if:()=>owned('nhs')&&S.ind==='nhs',t:'🏦 Your NHS pension statement',d:'The NHS pays in over 20% of your salary on top of your own contributions.',o:[
+  {l:'Read it properly',f:()=>{need('stress',-10);return 'One of the best pensions in the country. Future you says thanks.'}}]},
+ /* Boss Moves */
+ {id:'b_panel',when:'any',w:1.4,cd:120,if:()=>owned('boss')&&founder()&&!S.biz.panel,t:'🎥 The Investor Panel',d:()=>`A TV show wants ${esc(S.biz.name)} to pitch. Five investors, one chance.`,o:[
+  {l:'Pitch it',f:()=>{S.biz.panel=1;need('stress',12);if(Math.random()<.35+S.sk.comm*.04){S.biz.cash+=50000;S.biz.equity=(S.biz.equity||1)*.8;S.biz.hype=Math.min(100,(S.biz.hype||0)+30);confetti();SFX.fanfare();log('Got investment on The Investor Panel! 💰','p');return '£50,000 for 20%. The episode airs and your website crashes from traffic.'}S.biz.hype=Math.min(100,(S.biz.hype||0)+15);return '"I\'m out." All five. But the TV exposure still brings customers.'}},
+  {l:'Not ready yet',f:()=>'You turn it down. Maybe next series.'}]},
+ {id:'b_viral',when:'eve',w:1,cd:45,if:()=>owned('boss')&&(founder()||sideIncome()>0),t:'📈 You went viral',d:'A creator with 2M followers posts about your stuff.',o:[
+  {l:'Restock fast',f:()=>{const g=founder()?6000:1500;if(founder())S.biz.cash+=g;else S.money+=g;need('stress',8);return `Sold out in 48 hours. +${money(g)}.`}},
+  {l:'Make it a limited drop',f:()=>{if(founder())S.biz.hype=Math.min(100,(S.biz.hype||0)+20);else S.money+=600;return 'Scarcity works. The waitlist is 5,000 long.'}}]},
+ {id:'b_copy',when:'any',w:.8,cd:90,if:()=>owned('boss')&&(founder()||sideIncome()>0),t:'😤 A big brand copied you',d:'A high-street chain is selling your design. Same colours. Same slogan.',o:[
+  {l:'Lawyer up (£2,000)',f:()=>{S.money-=2000;if(Math.random()<.5){S.money+=15000;return 'They settle out of court for £15,000. Justice.'}return 'They drag it out and you drop it. Expensive lesson: trademark your stuff.'}},
+  {l:'Call them out online',f:()=>{if(founder())S.biz.hype=Math.min(100,(S.biz.hype||0)+25);else S.money+=800;return 'The internet takes your side. Sales spike.'}}]},
+ {id:'b_client',when:'work',w:1,cd:60,if:()=>owned('boss')&&founder(),t:'🤝 A big contract',d:'A major company wants a deal, but needs it delivered in 6 weeks.',o:[
+  {l:'Say yes and figure it out',f:()=>{need('stress',15);if(Math.random()<.7){S.biz.cash+=20000;return 'Delivered on time (just). £20,000 in the bank.'}S.biz.cash-=4000;return 'You missed the deadline and paid penalties. Ouch.'}},
+  {l:'Negotiate a realistic timeline',f:()=>{S.biz.cash+=9000;sk('comm',.3);return 'Smaller scope, sane deadline, £9,000 contract.'}}]},
+ {id:'b_popup',when:'wk',w:1,cd:40,if:()=>owned('boss')&&(founder()||S.pas.fashion>=2),t:'🛍️ Pop-up shop in Spitalfields',d:'A stall is free this weekend. £300 to rent.',o:[
+  {l:'Book it',f:()=>{S.money-=300;const g=400+Math.round(Math.random()*1200);S.money+=g;need('social',20);return `Busy weekend. You take ${money(g)} and collect 200 emails.`}},
+  {l:'Skip it',f:()=>'Maybe next time.'}]},
+ {id:'b_cofounder',when:'any',w:.7,cd:120,if:()=>owned('boss')&&founder()&&S.biz.weeks>4,t:'💔 Co-founder tension',d:'Your business partner wants to pivot. You don\'t.',o:[
+  {l:'Buy them out (£5,000)',f:()=>{S.money-=5000;S.biz.equity=Math.min(1,(S.biz.equity||1)+.1);return 'Clean break. It\'s all yours now.'}},
+  {l:'Hear them out',f:()=>{sk('lead',.5);return 'Their idea is actually good. You pivot together.'}}]},
+ {id:'b_angel',when:'any',w:.7,cd:120,if:()=>owned('boss')&&founder()&&!S.biz.angel,t:'👼 An angel investor DMs you',d:'"Love what you\'re building. Coffee?"',o:[
+  {l:'Take the meeting',f:()=>{S.biz.angel=1;if(Math.random()<.5){S.biz.cash+=25000;S.biz.equity=(S.biz.equity||1)*.9;return '£25,000 for 10% and a great mentor.'}return 'Turns out they wanted you to invest in THEIR thing. Hard pass.'}},
+  {l:'Ignore it',f:()=>'Probably a scam. Probably.'}]},
+ {id:'b_award',when:'any',w:.6,cd:150,if:()=>owned('boss')&&founder()&&S.biz.weeks>8,t:'🏆 Award nomination',d:'Shortlisted for Young Entrepreneur of the Year.',o:[
+  {l:'Go to the ceremony',f:()=>{S.money-=150;sk('net',.6);need('fun',20);if(Math.random()<.35){S.biz.hype=Math.min(100,(S.biz.hype||0)+20);confetti();return 'YOU WON. The trophy goes on the office shelf.'}return 'You don\'t win, but you leave with 15 new contacts.'}}]},
+ /* Diaspora Life */
+ {id:'d_detty',when:'any',w:1,cd:120,if:()=>owned('diaspora')&&far()&&mIdx()!==11,t:()=>`💍 A family wedding in ${R0().n}`,d:'Your cousin is getting married back home and the whole family expects you. Flights are £1,100.',o:[
+  {l:'Fly home for it (£2,500)',f:()=>{S.money-=2500;need('fun',60);need('social',40);need('stress',-30);famAdd(20);return 'Three days of parties, family you haven\'t seen in years and your grandma\'s cooking. You come back with 3 kg of extra luggage and joy.'}},
+  {l:'Stay in London and save',f:()=>{famAdd(-8);return 'You send a gift and watch it all on Instagram. Your aunties noticed.'}}]},
+ {id:'d_house',when:'any',w:1,cd:150,if:()=>owned('diaspora')&&far()&&!S.famHouse,t:'🏗️ The house back home',d:'Your dad is building the family house and asks you to contribute £3,000 for the roof.',o:[
+  {l:'Send £3,000',f:()=>{S.money-=3000;S.fam.given+=3000;famAdd(25);S.famHouse=1;return 'They send photos of the roof going up. Your name is on the gate.'}},
+  {l:'Send £1,000 and explain',f:()=>{S.money-=1000;S.fam.given+=1000;famAdd(8);return 'They understand. Mostly.'}},
+  {l:'Not right now',f:()=>{famAdd(-12);return 'The family WhatsApp goes quiet.'}}]},
+ {id:'d_tax',when:'any',w:1,cd:60,if:()=>owned('diaspora')&&far(),t:'📲 Black tax week',d:'Your uncle needs school fees for your cousin, an aunt needs a hospital bill paid, and a friend from secondary school "has a business idea".',o:[
+  {l:'Pay all of it (£1,200)',f:()=>{S.money-=1200;S.fam.given+=1200;famAdd(15);need('stress',8);return 'Everyone is grateful. Your account is not.'}},
+  {l:'Fees & hospital only (£700)',f:()=>{S.money-=700;S.fam.given+=700;famAdd(8);sk('lead',.2);return 'Boundaries. Healthy ones.'}},
+  {l:'Set a family budget for the year',f:()=>{need('stress',-5);return 'You explain your own bills. Some respect it. Some don\'t.'}}]},
+ {id:'d_cousin',when:'any',w:.8,cd:200,if:()=>owned('diaspora')&&far()&&!S.cousinUK,t:'🎓 Your cousin wants to study in the UK',d:'They need help with proof of funds and somewhere to stay.',o:[
+  {l:'Help them (£4,000 + spare room)',f:()=>{S.money-=4000;S.cousinUK={day:S.day};famAdd(25);return 'They land at Heathrow with two suitcases and a big smile.'}},
+  {l:'Help with applications only',f:()=>{famAdd(5);sk('comm',.2);return 'You write a killer personal statement for them.'}}]},
+ {id:'d_cousinjob',when:'any',w:3,if:()=>owned('diaspora')&&S.cousinUK&&!S.cousinUK.done&&S.day-S.cousinUK.day>=84,t:'💼 Your cousin got a job!',d:'After graduating they landed a graduate role in Canary Wharf.',o:[
+  {l:'Celebrate',f:()=>{S.cousinUK.done=1;S.money+=2000;famAdd(15);confetti();return 'They pay back £2,000 and the whole family calls you a legend.'}}]},
+ {id:'d_owambe',when:'wk',w:1,cd:35,if:()=>owned('diaspora'),t:'💃🏾 Owambe season',d:'Three weddings in one month. Aso-ebi is £150 each and you\'re expected to spray money.',o:[
+  {l:'Go all out (£600)',f:()=>{S.money-=600;need('fun',35);need('social',35);sk('net',.3);return 'You dance till 2am and leave with jollof in a takeaway tray. Elite.'}},
+  {l:'Just one wedding (£200)',f:()=>{S.money-=200;need('fun',15);need('social',15);return 'Balanced. Your aunties still ask when it\'s YOUR turn.'}}]},
+ {id:'d_jollof',when:'wk',w:.8,cd:60,if:()=>owned('diaspora'),t:'🍛 The jollof wars',d:'A Ghanaian vs Nigerian jollof cook-off at your friend\'s barbecue. You\'re a judge.',o:[
+  {l:'Be honest',f:()=>{need('fun',20);S.friends.forEach(f=>f.bond=clamp(f.bond+(Math.random()<.5?6:-4),0,100));return 'Half the barbecue isn\'t speaking to you. The other half is crowning you.'}},
+  {l:'Declare a tie',f:()=>{need('fun',12);sk('comm',.2);return 'A diplomat. The UN should hire you.'}}]},
+ {id:'d_return',when:'any',w:.6,cd:300,if:()=>owned('diaspora')&&far()&&S.rank>=3&&!founder()&&S.rank<8,t:()=>`📞 A job offer from ${R0().n}`,d:'A fast-growing company back home wants you to lead a team remotely from London. Bigger title, lower pay.',o:[
+  {l:'Take it: step up a level',f:()=>{S.rank++;S.salary=Math.round(salFor(S.ind,S.rank)*.85);S.boss=50;S.perfHist=[];famAdd(20);confetti();log(`Took a remote leadership role with a ${R0().n} company: ${title()}.`,'p');return `You're now ${title()}. Your family brags about you at church.`}},
+  {l:'Stay on your current path',f:()=>'You thank them. You might go back one day.'}]},
+);
 
 /* ---------- boot & cloud save ---------- */
 function migrate(){
